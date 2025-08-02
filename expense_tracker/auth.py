@@ -136,3 +136,19 @@ async def update_password(current_password : str , new_password : str , user : U
     return {"msg":"Password Changed successfully"}
 
 
+@router.put("/profile",response_model=UserResponse)
+async def update_profile(payload : Profile , db : Session = Depends(get_db) , user : User = Depends(get_current_user)):
+
+
+    if  payload.name is not None:
+        user.name = payload.name
+
+    if payload.phone is not None:
+        user.phone = payload.phone
+
+
+    db.commit()
+    return user
+
+
+
