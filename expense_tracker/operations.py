@@ -1,10 +1,12 @@
+
+
 from database import Base
 from pydantic import BaseModel
 from typing import Type , TypeVar 
 from sqlalchemy.orm import Session
 from fastapi import Depends
 from models import *
-from fastapi import HTTPException
+from fastapi import HTTPException , status
 
 
 
@@ -58,6 +60,9 @@ def update_instance(payload : S ,instance_id : int ,  db : Session , user : User
 
 def  delete_instance(instance_id : int , db : Session , user : User , model : Type[M]) -> M:
    instance = db.query(model).filter(model.id == instance_id).first()
+
+   if not instance:
+       raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
    instance.trash = True
    db.commit()
    return {"message":"deleted successfully"}

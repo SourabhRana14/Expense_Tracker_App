@@ -1,5 +1,7 @@
+from gi.overrides.Gtk import TreeViewColumn
+
 from database import Base
-from sqlalchemy import Integer , Column , String , ForeignKey , Float , DateTime , Enum , Boolean
+from sqlalchemy import Integer, Column, String, ForeignKey, Float, DateTime, Enum, Boolean, func, false
 import enum
 from sqlalchemy import Enum as SQLEnum
 
@@ -38,14 +40,66 @@ class Expense(Base):
     __tablename__ = "expenses"
     id = Column(Integer , primary_key=True , index=True)
     user_id = Column(Integer , ForeignKey("users.id"))
-
-
     amount = Column(Float , nullable=False)
     desc = Column(String  , nullable=True)
     category = Column(Integer , ForeignKey("category.id"))
+    recurring_id = Column(Integer , ForeignKey("recurring_expenses.id"))
     date = Column(DateTime)
     payment_method = Column(SQLEnum(PaymentMethod, name="paymentmethod"), nullable=False)
     trash = Column(Boolean, default=False)
+
+
+
+class ExpenseRecurring(Base):
+
+    __tablename__ = "recurring_expenses"
+
+    id = Column(Integer , primary_key=True , index=True)
+    user_id = Column(Integer , ForeignKey("users.id"))
+    amount = Column(Float , nullable=False)
+    description = Column(String, nullable=True)
+    category = Column(Integer, ForeignKey("category.id"))
+    start_date = Column(DateTime)
+    frequency = Column(String , nullable=False)
+    payment_method = Column(SQLEnum(PaymentMethod, name="paymentmethod"), nullable=False)
+    trash = Column(Boolean, default=False)
+    created_at = Column(DateTime , default=func.now())
+    updated_at = Column(DateTime , default = func.now() , onupdate=func.now())
+
+
+
+
+
+class CategoryEnum(str , enum.Enum):
+
+    SALARY = "salary"
+    FREELANCE = "freelance"
+    INVESTMENT = "Investment"
+    BUSINESS="Business"
+    GIFT = "Gift,"
+    OTHER = "other"
+
+
+
+class Income(Base):
+
+
+    __tablename__ = "income"
+
+    id = Column(Integer , primary_key=True,index=True)
+    user_id = Column(Integer , ForeignKey("users.id"))
+    amount = Column(Float ,nullable=False)
+    source = Column(String , nullable=False)
+    date = Column(DateTime)
+    category =  Column(Enum(CategoryEnum),nullable=False)
+    recurring = Column(Boolean,default=False)
+    frequency = Column(String , nullable=False)
+    created_at = Column(DateTime , default=func.now())
+
+
+
+
+
     
 
 

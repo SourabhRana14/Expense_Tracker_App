@@ -1,4 +1,6 @@
-from pydantic import BaseModel , EmailStr , constr 
+from optparse import Option
+
+from pydantic import BaseModel , EmailStr , constr
 from typing import Optional 
 from enum import Enum
 from datetime import datetime
@@ -49,5 +51,46 @@ class ExpenseIn(BaseModel):
 
 
 class ExpenseOut(ExpenseIn):
+    id : int
+
+
+
+class RecurringExpense(BaseModel):
+    amount : Optional[float] = None
+    description : Optional[str] = None
+    category : Optional[int] = None
+    start_date : datetime
+    frequency : Optional[str] = None
+    payment_method : Optional[PaymentStatus] = None
+
+
+
+
+class RecurringExpenseOut(RecurringExpense):
+    id : int
+
+
+
+class CategoryEnum(str, Enum):
+    SALARY = "salary"
+    FREELANCE = "freelance"
+    INVESTMENT = "Investment"
+    BUSINESS = "Business"
+    GIFT = "Gift,"
+    OTHER = "other"
+
+
+
+class IncomeCreate(BaseModel):
+    amount : float
+    source : str
+    date : datetime
+    category : CategoryEnum
+    frequency : str
+    recurring : Optional[bool] = False
+
+
+
+class IncomeResponse(IncomeCreate):
     id : int
 
