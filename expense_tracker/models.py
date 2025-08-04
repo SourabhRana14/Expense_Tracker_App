@@ -1,14 +1,14 @@
 from database import Base
-from sqlalchemy import Integer , Column , String , ForeignKey , Float , DateTime , Enum
+from sqlalchemy import Integer , Column , String , ForeignKey , Float , DateTime , Enum , Boolean
 import enum
+from sqlalchemy import Enum as SQLEnum
 
-
-class PaymentMethod(str , enum.Enum):
+class PaymentMethod(str, enum.Enum):
     CASH = "cash"
-    CREDIT_CARD = "Credit Card"
-    DEBIT_CARD = "Debit Card"
-    DIGITAL_WALLET = "Digital Wallet"
-    BANK_TRANSFER = "Bank Transfer"
+    CREDIT_CARD = "credit_card"
+    DEBIT_CARD = "debit_card"
+    DIGITAL_WALLET = "digital_wallet"
+    BANK_TRANSFER = "bank_transfer"
 
 
 class User(Base):
@@ -37,12 +37,15 @@ class Expense(Base):
 
     __tablename__ = "expenses"
     id = Column(Integer , primary_key=True , index=True)
+    user_id = Column(Integer , ForeignKey("users.id"))
+
+
     amount = Column(Float , nullable=False)
-    desc = Column(Float  , nullable=True)
+    desc = Column(String  , nullable=True)
     category = Column(Integer , ForeignKey("category.id"))
     date = Column(DateTime)
-    payment_method = Column(Enum(PaymentMethod),nullable=False)
-    trash = Column(Integer , default="1")
+    payment_method = Column(SQLEnum(PaymentMethod, name="paymentmethod"), nullable=False)
+    trash = Column(Boolean, default=False)
     
 
 

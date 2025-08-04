@@ -82,7 +82,7 @@ async def get_current_user(
 
 
 
-router = APIRouter()
+router = APIRouter(tags=["User Management"])
 
 
 

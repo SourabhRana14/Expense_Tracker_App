@@ -3,12 +3,12 @@ from typing import Optional
 from enum import Enum
 from datetime import datetime
 
-class PaymentStatus(Enum):
-    CASH = "cash"
-    CREDIT_CARD = "Credit Card"
-    DEBIT_CARD = "Debit Card"
-    DIGITAL_WALLET = "Digital Wallet"
-    BANK_TRANSFER = "Bank Transfer"
+class PaymentStatus(str, Enum): 
+    CASH = 'cash'
+    CREDIT_CARD = 'credit_card'
+    DEBIT_CARD = 'debit_card'
+    DIGITAL_WALLET = 'digital_wallet'
+    BANK_TRANSFER = 'bank_transfer'
 
 
 class UserBase(BaseModel):
@@ -41,11 +41,11 @@ class CategoryOut(CategoryIn):
 
 
 class ExpenseIn(BaseModel):
-    amount : float
-    desc : str
+    amount : Optional[float] = None
+    desc : Optional[str] = None
     date : datetime
-    category_id : int
-    payment_method : PaymentStatus
+    category : Optional[int] = None
+    payment_method : Optional[PaymentStatus] = None
 
 
 class ExpenseOut(ExpenseIn):
