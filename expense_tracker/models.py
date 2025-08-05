@@ -97,6 +97,31 @@ class Income(Base):
     created_at = Column(DateTime , default=func.now())
 
 
+class FrequencyEnum(str , enum.Enum):
+
+    WEEKLY = "weekly"
+    MONTHLY = "monthly"
+
+
+
+class Budget(Base):
+
+    __tablename__ = "budget"
+
+    id = Column(Integer , primary_key= True)
+    user_id = Column(Integer , ForeignKey("users.id"))
+    category_id = Column(Integer ,ForeignKey("category.id"), nullable=True)
+    amount = Column(Float , nullable=False)
+    frequency = Column(Enum(FrequencyEnum),nullable=False)
+    start_date = Column(DateTime , nullable=False)
+    end_date = Column(DateTime , nullable=True)
+    created_at = Column(DateTime , default=func.now())
+    updated_at = Column(DateTime , default=func.now(),onupdate=func.now())
+
+
+
+
+
 
 
 

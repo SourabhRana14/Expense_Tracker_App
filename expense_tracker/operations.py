@@ -66,6 +66,12 @@ def  delete_instance(instance_id : int , db : Session , user : User , model : Ty
    instance.trash = True
    db.commit()
    return {"message":"deleted successfully"}
+
+
+
+
+
+
     
 
 

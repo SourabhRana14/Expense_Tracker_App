@@ -94,3 +94,26 @@ class IncomeCreate(BaseModel):
 class IncomeResponse(IncomeCreate):
     id : int
 
+
+
+class FrequencyEnum(str , Enum):
+
+    WEEKLY = "weekly"
+    MONTHLY = "monthly"
+
+
+class BudgetIn(BaseModel):
+    amount : float
+    frequency : FrequencyEnum
+    start_date : datetime
+    end_date : Optional[datetime] = None
+    category_id : Optional[int] = None
+
+
+class BudgetOut(BudgetIn):
+    id : int
+
+
+
+
+
