@@ -1,12 +1,13 @@
 from database import  *
 from models import *
-from fastapi import FastAPI , HTTPException
+from fastapi import FastAPI , HTTPException, Query
 from auth import *
 from schemas import *
 from operations import *
 from typing import List
-from datetime import timezone
+from datetime import timezone , date
 from financial_reports import  *
+
 
 
 
@@ -91,17 +92,10 @@ async def get_user_income(db : Session = Depends(get_db), user : User = Depends(
     return get_all_instances(db  , user.id , Income)
 
 
-@api.get("/income_expense_summary",tags = ["Income_Expense_Summary"])
+@api.get("/income_expense_summary",tags = ["Income Management"])
 async def income_expense_summary(db : Session = Depends(get_db) , user : User = Depends(get_current_user)):
 
-    total_income = db.query(Income).filter(Income.user_id == user.id).with_entities(func.sum(Income.amount)).scalar() or 0
-    total_expense = db.query(Expense).filter(Expense.user_id == user.id).with_entities(func.sum(Expense.amount)).scalar() or 0
-
-    return {
-        "total income":total_income,
-        "total_expense":total_expense,
-        "balance":total_income-total_expense
-    }
+    return income_expense_summary(db , user)
 
 
 
@@ -123,38 +117,7 @@ async def get_user_budget(db : Session = Depends(get_db), user : User = Depends(
 @api.get("/budget/utilization", tags = ["Budget Management"])
 def get_budget_utilization(db : Session = Depends(get_db), user : User = Depends(get_current_user)):
 
-    budget = db.query(Budget).filter(Budget.user_id == user.id).all()
-    result=[]
-    for b in budget:
-        print(b.start_date)
-        start = b.start_date
-        end= b.end_date or datetime.now(timezone.utc)
-
-        expense_query = db.query(func.sum(Expense.amount)).filter(
-            Expense.user_id == user.id,
-            Expense.date >= start,
-            Expense.date <= end
-
-        )
-
-        if b.category_id:
-            expense_query = expense_query.filter(Expense.category == b.category_id)
-
-
-            spent = expense_query.scalar() or 0
-
-            result.append({
-                "budget_id": b.id,
-                "category_id": b.category_id,
-                "amount_allocated": b.amount,
-                "amount_spent": spent,
-                "remaining": b.amount - spent,
-                "frequency": b.frequency,
-                "start_date": b.start_date,
-                "end_date": b.end_date
-            })
-
-    return result
+    return get_budget_utilization(db , user )
 
 
 @api.get("/budget/history", tags = ["Budget Management"])
@@ -169,9 +132,53 @@ def get_budget_history(db: Session = Depends(get_db), user: User = Depends(get_c
 
 #........................Financial Reports & Analysis ENDPOINTS....................................................
 
-@api.get("/reports/monthly")
+@api.get("/reports/monthly",tags=["Financial Reports"])
 def get_monthly_report(year : int , month : int , db : Session = Depends(get_db),user:User = Depends(get_current_user)):
     return monthly_financial_report(year , month , user , db)
+
+
+@api.get("/reports/weekly",tags=["Financial Reports"])
+def get_user_weekly_report(year : int  , week : int , user : User = Depends(get_current_user), db : Session = Depends(get_db)):
+    return weekly_financial_report(year , week , user , db )
+
+@api.get("/reports/categories", tags=["Financial Reports"])
+def category_analysis(start_date: date, end_date: date, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return get_category_analysis(db, user.id, start_date, end_date)
+
+
+@api.get("/reports/averages", tags=["Financial Reports"])
+def average_report(start_date: date, end_date: date, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return get_averages(db, user.id, start_date, end_date)
+
+
+@api.get("/reports/top-categories", tags=["Financial Reports"])
+def top_categories(limit: int = 5, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return get_top_spent_categories(db, user.id, limit)
+
+
+@api.get("/expenses/search", tags=["Search & Filtering"])
+def search_expenses(
+    desc: Optional[str] = None,
+    category_ids: Optional[List[int]] = Query(default=None),
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
+    min_amount: Optional[float] = None,
+    max_amount: Optional[float] = None,
+    payment_methods: Optional[List[PaymentStatus]] = Query(default=None),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    return filter_expenses(
+        db=db,
+        user_id=user.id,
+        desc=desc,
+        category_ids=category_ids,
+        start_date=start_date,
+        end_date=end_date,
+        min_amount=min_amount,
+        max_amount=max_amount,
+        payment_methods=payment_methods
+    )
 
 
 
