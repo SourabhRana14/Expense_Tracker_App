@@ -62,6 +62,7 @@ class RecurringExpense(BaseModel):
     start_date : datetime
     frequency : Optional[str] = None
     payment_method : Optional[PaymentStatus] = None
+    next_due_date : datetime
 
 
 

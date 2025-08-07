@@ -1,3 +1,5 @@
+from sqlalchemy.orm import Session
+
 from database import  *
 from models import *
 from schemas import  *
@@ -7,7 +9,7 @@ from main import  *
 
 
 
-async def income_expense_summary(db : Session , user : User ):
+def income_expense_summary(db : Session , user : User ):
 
     total_income = db.query(Income).filter(Income.user_id == user.id).with_entities(func.sum(Income.amount)).scalar() or 0
     total_expense = db.query(Expense).filter(Expense.user_id == user.id).with_entities(func.sum(Expense.amount)).scalar() or 0
@@ -31,11 +33,15 @@ def get_budget_utilization(db : Session, user : User):
         end= b.end_date or datetime.now(timezone.utc)
 
         expense_query = db.query(func.sum(Expense.amount)).filter(
-            Expense.user_id == user.id,
+            Expense.user_id == user.id ,
             Expense.date >= start,
             Expense.date <= end
 
         )
+
+
+
+
 
         if b.category_id:
             expense_query = expense_query.filter(Expense.category == b.category_id)
@@ -116,13 +122,13 @@ def get_category_analysis(db: Session, user_id: int, start_date: date, end_date:
     ).scalar() or 0
 
     category_data = db.query(
-        Expense.category_id,
+        Expense.category,
         func.sum(Expense.amount).label('total')
     ).filter(
         Expense.user_id == user_id,
         Expense.date >= start_date,
         Expense.date <= end_date
-    ).group_by(Expense.category_id).all()
+    ).group_by(Expense.category).all()
 
     return [
         {
@@ -154,11 +160,11 @@ def get_averages(db: Session, user_id: int, start_date: date, end_date: date):
 
 def get_top_spent_categories(db: Session, user_id: int, limit: int = 5):
     results = db.query(
-        Expense.category_id,
+        Expense.category,
         func.sum(Expense.amount).label("total")
     ).filter(
         Expense.user_id == user_id
-    ).group_by(Expense.category_id).order_by(func.sum(Expense.amount).desc()).limit(limit).all()
+    ).group_by(Expense.category).order_by(func.sum(Expense.amount).desc()).limit(limit).all()
 
     return [
         {"category_id": cat_id, "amount": total}
@@ -186,7 +192,7 @@ def filter_expenses(
         query = query.filter(Expense.desc.ilike(f"%{desc}%"))
 
     if category_ids:
-        query = query.filter(Expense.category_id.in_(category_ids))
+        query = query.filter(Expense.category.in_(category_ids))
 
     if start_date:
         query = query.filter(Expense.date >= start_date)

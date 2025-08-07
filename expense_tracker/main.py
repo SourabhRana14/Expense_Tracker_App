@@ -7,6 +7,7 @@ from operations import *
 from typing import List
 from datetime import timezone , date
 from financial_reports import  *
+import scheduler
 
 
 
@@ -93,7 +94,7 @@ async def get_user_income(db : Session = Depends(get_db), user : User = Depends(
 
 
 @api.get("/income_expense_summary",tags = ["Income Management"])
-async def income_expense_summary(db : Session = Depends(get_db) , user : User = Depends(get_current_user)):
+def user_income_expense_summary(db : Session = Depends(get_db) , user : User = Depends(get_current_user)):
 
     return income_expense_summary(db , user)
 
@@ -115,7 +116,7 @@ async def get_user_budget(db : Session = Depends(get_db), user : User = Depends(
 
 
 @api.get("/budget/utilization", tags = ["Budget Management"])
-def get_budget_utilization(db : Session = Depends(get_db), user : User = Depends(get_current_user)):
+def get_user_budget_utilization(db : Session = Depends(get_db), user : User = Depends(get_current_user)):
 
     return get_budget_utilization(db , user )
 

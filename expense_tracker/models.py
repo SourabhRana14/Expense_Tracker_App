@@ -63,6 +63,7 @@ class ExpenseRecurring(Base):
     frequency = Column(String , nullable=False)
     payment_method = Column(SQLEnum(PaymentMethod, name="paymentmethod"), nullable=False)
     trash = Column(Boolean, default=False)
+    next_due_date = Column(DateTime, nullable=False)
     created_at = Column(DateTime , default=func.now())
     updated_at = Column(DateTime , default = func.now() , onupdate=func.now())
 
