@@ -8,6 +8,7 @@ from typing import List
 from datetime import timezone , date
 from financial_reports import  *
 import scheduler
+from fastapi.middleware.cors import CORSMiddleware
 
 
 
@@ -17,6 +18,15 @@ Base.metadata.create_all(bind=engine)
 
 api = FastAPI()
 api.include_router(router)
+
+# CORS middleware
+api.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 

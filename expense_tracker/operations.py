@@ -10,6 +10,7 @@ from fastapi import HTTPException , status
 
 
 
+
 M = TypeVar("M",bound=Base)
 S = TypeVar("S",bound=BaseModel)
 
